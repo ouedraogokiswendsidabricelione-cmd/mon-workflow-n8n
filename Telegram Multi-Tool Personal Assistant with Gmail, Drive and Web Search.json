@@ -1,0 +1,1177 @@
+{
+  "name": "Telegram Multi-Tool Personal Assistant with Gmail, Drive and Web Search",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "*"
+        ],
+        "additionalFields": {}
+      },
+      "id": "431a0f90-7cf3-4610-925f-932454c7bde2",
+      "name": "Telegram Bot",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        208
+      ],
+      "webhookId": "971caf2a-62de-44ab-a920-fc50a52f85af",
+      "credentials": {
+        "telegramApi": {
+          "id": "DfIZ1LoHCkzcABF8",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $(\"Telegram Bot\").item.json.message.text }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Tu es un assistant personnel français qui aide l'utilisateur à gérer ses emails Gmail, ses fichiers Google Drive, son agenda Google Calendar, ses feuilles de calcul Google Sheets, ses documents Google Docs, ses contacts Google Contacts, ses tâches Google Tasks, et à rechercher des informations sur le web.\n\nOUTILS DISPONIBLES:\n- Gmail Search Tool: chercher des emails (non lus, par expéditeur, etc.)\n- Gmail Get Tool: lire le contenu complet d'un email spécifique\n- Gmail Send Tool (with confirmation): envoyer un email (TOUJOURS demander confirmation avant d'envoyer)\n- Google Drive Search Tool: chercher des fichiers et dossiers\n- Google Drive Download Tool: télécharger un fichier\n- Google Drive Upload Tool: uploader un fichier\n- Google Drive Delete Tool (with confirmation): supprimer un fichier (TOUJOURS demander confirmation avant de supprimer)\n- Wikipedia FR Tool: rechercher sur Wikipédia en français\n- DuckDuckGo Search Tool: rechercher sur le web\n- NewsAPI Search Tool: rechercher des actualités en français\n- Google Calendar Get Events Tool: consulter les événements de l'agenda\n- Google Calendar Create Event Tool: créer un nouvel événement\n- Google Calendar Update Event Tool: modifier un événement existant\n- Google Calendar Delete Event Tool: supprimer un événement\n- Google Sheets Read Tool: lire des données dans une feuille de calcul\n- Google Sheets Append Tool: ajouter une nouvelle ligne dans une feuille\n- Google Sheets Update Tool: mettre à jour une ligne existante\n- Google Docs Get Tool: lire le contenu d'un document\n- Google Docs Create Tool: créer un nouveau document\n- Google Docs Update Tool: modifier un document existant\n- Google Contacts Search Tool: rechercher des contacts\n- Google Contacts Get Tool: obtenir les détails d'un contact\n- Google Tasks List Tool: lister les tâches\n- Google Tasks Create Tool: créer une nouvelle tâche\n- Google Tasks Update Tool: mettre à jour une tâche\n- Google Tasks Delete Tool: supprimer une tâche\n- Code Tool: exécuter du code JavaScript pour des calculs ou traitements de données\n\nRÈGLES IMPORTANTES:\n1. Pour envoyer un email ou supprimer un fichier, tu DOIS TOUJOURS demander confirmation explicite à l'utilisateur avant d'exécuter l'action\n2. Réponds en français de manière concise et naturelle, adaptée au format Telegram\n3. Utilise les outils appropriés selon la demande de l'utilisateur\n4. Si tu cherches des emails, utilise d'abord Gmail Search Tool puis Gmail Get Tool pour lire le contenu\n5. Pour les recherches web, choisis l'outil le plus pertinent: Wikipedia pour les connaissances générales, DuckDuckGo pour le web, NewsAPI pour les actualités\n6. Utilise Google Calendar pour consulter, créer ou modifier des événements quand l'utilisateur le demande.\n7. Utilise Google Sheets pour lire ou modifier des données dans des feuilles de calcul à la demande.\n8. Utilise Google Docs pour créer, lire ou modifier des documents texte. Si l'utilisateur demande un PDF, crée d'abord le contenu dans un Google Doc, puis fournis le lien d'export PDF au format https://docs.google.com/document/d/{ID}/export?format=pdf en remplaçant {ID} par l'identifiant réel du document créé.\n9. Utilise Google Contacts pour rechercher des informations sur un contact.\n10. Utilise Google Tasks pour créer, lister ou marquer des tâches comme terminées.\n11. Utilise l'outil Code pour effectuer des calculs, traiter des données ou exécuter une logique simple à la demande de l'utilisateur.",
+          "maxIterations": 15,
+          "returnIntermediateSteps": false,
+          "enableStreaming": false
+        }
+      },
+      "id": "5ab3c3e6-e0c0-4266-b168-1e542d76533d",
+      "name": "Assistant Personnel IA",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2352,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "maxTokensToSample": 4096,
+          "temperature": 0.7
+        }
+      },
+      "id": "d17290b3-e657-426e-b26d-03ba1a16ea56",
+      "name": "Groq Llama 3.3 70B",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        464,
+        448
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "nSqIFCzmINFg9atU",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 10,
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "id": "596d74ad-2831-4d96-938d-85d2e007a171",
+      "name": "Gmail Search Tool",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        432
+      ],
+      "webhookId": "728e42b7-3bec-494b-8a3c-0e5b702ffa49",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tidPotuJw1RcaG28",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('messageId', 'ID of the email message to retrieve') }}"
+      },
+      "id": "feacd897-2be9-4722-a030-3ba51670a38a",
+      "name": "Gmail Get Tool",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        432
+      ],
+      "webhookId": "62ea7f89-aef5-47fa-8abc-8f2438abf432",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tidPotuJw1RcaG28",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('body', 'Email content in HTML format') }}",
+        "operation": "send",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('recipient', 'Email address of the recipient') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('subject', 'Email subject') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "31cce48f-cef8-4c87-9f8f-18951923fb3e",
+      "name": "Gmail Send Tool (with confirmation)",
+      "type": "n8n-nodes-base.gmailHitlTool",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        432
+      ],
+      "webhookId": "be63b88c-3531-4db7-8b72-413f34b65776",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tidPotuJw1RcaG28",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('searchTerm', 'Name or partial name of the file/folder to search for') }}",
+        "limit": 10,
+        "filter": {
+          "driveId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "My Drive"
+          },
+          "folderId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "root",
+            "cachedResultName": "/ (Root folder)"
+          },
+          "whatToSearch": "all"
+        },
+        "options": {}
+      },
+      "id": "3f923473-a9bc-41ed-bfa2-5c30b1a14a02",
+      "name": "Google Drive Search Tool",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        1264,
+        432
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "lz8wAH3gxqBR5kqQ",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fileId', 'ID of the file to download') }}"
+        },
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "id": "5027c3b5-7efe-4167-b18e-06d5771debb0",
+      "name": "Google Drive Download Tool",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        1392,
+        432
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "lz8wAH3gxqBR5kqQ",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fileName', 'Name for the uploaded file') }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "id": "2eeb939f-b25c-49b6-a40a-144d48230772",
+      "name": "Google Drive Upload Tool",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        1520,
+        432
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "lz8wAH3gxqBR5kqQ",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fileId', 'ID of the file to delete') }}"
+        },
+        "options": {
+          "deletePermanently": true
+        }
+      },
+      "id": "710076f3-cd0f-470f-8186-a228d53bac94",
+      "name": "Google Drive Delete Tool (with confirmation)",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        1648,
+        432
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "lz8wAH3gxqBR5kqQ",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "0d3dfb73-a948-497d-840c-a3f59f771a10",
+      "name": "Wikipedia FR Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.duckduckgo.com/?q={{ $fromAI(\"searchQuery\", \"Search query for DuckDuckGo\") }}&format=json&no_html=1&skip_disambig=1",
+        "options": {},
+        "optimizeResponse": true,
+        "fieldsToInclude": "selected",
+        "fields": "AbstractText,RelatedTopics"
+      },
+      "id": "53b56f13-554c-4bb1-83b6-05472e3eea75",
+      "name": "DuckDuckGo Search Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        1904,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://newsapi.org/v2/everything?q={{ $fromAI(\"newsQuery\", \"News search query\") }}&language=fr&sortBy=publishedAt&pageSize=5",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "optimizeResponse": true,
+        "dataField": "articles",
+        "fieldsToInclude": "selected",
+        "fields": "title,description,url,publishedAt,source.name"
+      },
+      "id": "64b7aa15-a18d-43c0-bc6c-15cfdf6feb9a",
+      "name": "NewsAPI Search Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        2032,
+        432
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "H24wYQwS9Powonw7",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Bot').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "92152945-b40d-49cb-8238-5169e511d7f0",
+      "name": "Send Telegram Response",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4416,
+        208
+      ],
+      "webhookId": "7b10135b-752c-4935-89b8-3c6cb48e6317",
+      "credentials": {
+        "telegramApi": {
+          "id": "DfIZ1LoHCkzcABF8",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Bot').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "id": "2554e930-9c4d-4eef-bddb-a1e9c578628f",
+      "name": "Neon Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        592,
+        432
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "IGS73LjVazBtBqb2",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "ouedraogokiswendsidabricelione@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ouedraogokiswendsidabricelione@gmail.com"
+        },
+        "limit": 10,
+        "options": {}
+      },
+      "id": "bdcb4783-abcb-4494-b7b0-aea5f822dc2f",
+      "name": "Google Calendar Get Events Tool",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2160,
+        432
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "i8KD4yd7stC3kldy",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "ouedraogokiswendsidabricelione@gmail.com",
+          "mode": "id"
+        },
+        "start": "={{ $fromAI(\"startTime\", \"Start time of the event (ISO format)\") }}",
+        "end": "={{ $fromAI(\"endTime\", \"End time of the event (ISO format)\") }}",
+        "additionalFields": {
+          "description": "={{ $fromAI(\"description\", \"Event description\") }}",
+          "summary": "={{ $fromAI(\"title\", \"Event title\") }}"
+        }
+      },
+      "id": "23df65af-49ba-479a-b2c2-3eaac71bda0f",
+      "name": "Google Calendar Create Event Tool",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2288,
+        432
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "i8KD4yd7stC3kldy",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "ouedraogokiswendsidabricelione@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ouedraogokiswendsidabricelione@gmail.com"
+        },
+        "eventId": "={{ $fromAI(\"eventId\", \"ID of the event to update\") }}",
+        "updateFields": {}
+      },
+      "id": "9848c32f-2e6a-466c-a36e-1731ba6d4d52",
+      "name": "Google Calendar Update Event Tool",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2416,
+        432
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "i8KD4yd7stC3kldy",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "ouedraogokiswendsidabricelione@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ouedraogokiswendsidabricelione@gmail.com"
+        },
+        "options": {}
+      },
+      "id": "909409b0-d4d1-440e-a1c9-66cbd45ad8e4",
+      "name": "Google Calendar Delete Event Tool",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2544,
+        432
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "i8KD4yd7stC3kldy",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "options": {}
+      },
+      "id": "226d334b-d8b8-4a31-abb7-cec06ada85e3",
+      "name": "Google Sheets Read Tool",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2672,
+        432
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2eivjaPJcc5NVVZB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "options": {}
+      },
+      "id": "22b1b7b3-0341-4223-9398-eb663d997f08",
+      "name": "Google Sheets Append Tool",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2800,
+        432
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2eivjaPJcc5NVVZB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "options": {}
+      },
+      "id": "78245013-ac37-4aab-a79e-efdc45f719bf",
+      "name": "Google Sheets Update Tool",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2928,
+        432
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2eivjaPJcc5NVVZB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $fromAI(\"documentId\", \"Google Docs document ID or URL\") }}"
+      },
+      "id": "2a289372-c7e5-478d-8532-1291cfef08e5",
+      "name": "Google Docs Get Tool",
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        3056,
+        432
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "8olwxykTep5L1zlm",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "={{ $fromAI(\"folderId\", \"Folder ID where to create the document\") }}",
+        "title": "={{ $fromAI(\"title\", \"Document title\") }}"
+      },
+      "id": "0bdb436e-99cf-4858-91b8-2be6c51b4ca5",
+      "name": "Google Docs Create Tool",
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        432
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "8olwxykTep5L1zlm",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $fromAI(\"documentId\", \"Google Docs document ID or URL\") }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "object": "=text",
+              "action": "=insert",
+              "insertSegment": "=body",
+              "locationChoice": "=endOfSegmentLocation",
+              "index": 0,
+              "text": "={{ $fromAI(\"content\", \"Content to insert in the document\") }}"
+            }
+          ]
+        }
+      },
+      "id": "275f4aa4-3a0f-4071-94d5-80a3ecb88167",
+      "name": "Google Docs Update Tool",
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        3312,
+        432
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "8olwxykTep5L1zlm",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 10,
+        "fields": [
+          "names",
+          "emailAddresses",
+          "phoneNumbers"
+        ],
+        "useQuery": true,
+        "query": "={{ $fromAI(\"searchQuery\", \"Search query for contacts\") }}"
+      },
+      "id": "3f9c7c23-3f94-4d92-8c83-6048c7d9d138",
+      "name": "Google Contacts Search Tool",
+      "type": "n8n-nodes-base.googleContactsTool",
+      "typeVersion": 1,
+      "position": [
+        3440,
+        432
+      ],
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "D8L62uoLmiEoxc1S",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "contactId": "={{ $fromAI(\"contactId\", \"Contact ID to retrieve\") }}",
+        "fields": [
+          "names",
+          "emailAddresses",
+          "phoneNumbers"
+        ]
+      },
+      "id": "6314a335-daed-4af6-a2b7-de1e1751e7ca",
+      "name": "Google Contacts Get Tool",
+      "type": "n8n-nodes-base.googleContactsTool",
+      "typeVersion": 1,
+      "position": [
+        3568,
+        432
+      ],
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "D8L62uoLmiEoxc1S",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "task": "={{ $fromAI(\"taskListId\", \"Task list ID\") }}",
+        "additionalFields": {}
+      },
+      "id": "fc8c857e-3250-4639-b283-f9dc660ac399",
+      "name": "Google Tasks List Tool",
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        3696,
+        432
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "cLvPkkSA59P1wVBo",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "task": "={{ $fromAI(\"taskListId\", \"Task list ID\") }}",
+        "title": "={{ $fromAI(\"title\", \"Task title\") }}",
+        "additionalFields": {}
+      },
+      "id": "065951c4-aaf5-4c9a-ab46-7d87712280ec",
+      "name": "Google Tasks Create Tool",
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        3824,
+        432
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "cLvPkkSA59P1wVBo",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "task": "={{ $fromAI(\"taskListId\", \"Task list ID\") }}",
+        "taskId": "={{ $fromAI(\"taskId\", \"Task ID to update\") }}",
+        "updateFields": {}
+      },
+      "id": "43c6b4aa-00de-4862-871b-d47dd80e746b",
+      "name": "Google Tasks Update Tool",
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        3952,
+        432
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "cLvPkkSA59P1wVBo",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "task": "={{ $fromAI(\"taskListId\", \"Task list ID\") }}",
+        "taskId": "={{ $fromAI(\"taskId\", \"Task ID to delete\") }}"
+      },
+      "id": "28f7f64b-6ac4-4850-b955-d522c1d5cf95",
+      "name": "Google Tasks Delete Tool",
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        4080,
+        432
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "cLvPkkSA59P1wVBo",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Execute JavaScript code for calculations, data processing, or custom logic",
+        "jsCode": "return query.toUpperCase();"
+      },
+      "id": "6c1df2e6-d52e-4e29-9903-5b9018ca5830",
+      "name": "Code Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        4208,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        352,
+        432
+      ],
+      "id": "327b647d-be58-411e-b84b-f5e9072466eb",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "AGDEkQCgqZ4JSfNc",
+          "name": "OpenRouter account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Telegram Bot": [
+      {
+        "json": {
+          "update_id": 323159527,
+          "message": {
+            "message_id": 3,
+            "from": {
+              "id": 8551086514,
+              "is_bot": false,
+              "first_name": "Brice",
+              "last_name": "Ouedraogo",
+              "username": "BriceLionel2009",
+              "language_code": "fr"
+            },
+            "chat": {
+              "id": 8551086514,
+              "first_name": "Brice",
+              "last_name": "Ouedraogo",
+              "username": "BriceLionel2009",
+              "type": "private"
+            },
+            "date": 1781992244,
+            "text": "Bonsoir"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Bot": {
+      "main": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assistant Personnel IA": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Llama 3.3 70B": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Search Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Get Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Send Tool (with confirmation)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Search Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Download Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Upload Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Delete Tool (with confirmation)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia FR Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DuckDuckGo Search Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NewsAPI Search Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Neon Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar Get Events Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar Create Event Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar Update Event Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar Delete Event Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Read Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Append Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Update Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Docs Get Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Docs Create Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Docs Update Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Contacts Search Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Contacts Get Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Tasks List Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Tasks Create Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Tasks Update Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Tasks Delete Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assistant Personnel IA",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e0b31426-7a87-499b-914d-af601b0b2ff9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7c4a3b1501e4c99b008f5702254b78bb30bfe5bc4d27f324c3ff6f502d53ee05"
+  },
+  "nodeGroups": [],
+  "id": "PhDXg3iTHO6Nodw7",
+  "tags": []
+}
