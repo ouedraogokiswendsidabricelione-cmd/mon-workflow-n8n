@@ -1,0 +1,49 @@
+feat: lancement de l'assistant IA autonome v1.0
+
+🧠 Intelligence artificielle
+- Intégration de GPT OSS 120B via OpenRouter
+- Intégration des modèles Llama via Groq
+- Orchestration intelligente des outils
+
+💾 Mémoire
+- Mise en place d'une mémoire persistante avec Neon PostgreSQL
+- Sauvegarde de l'historique des conversations
+- Récupération automatique du contexte
+
+📧 Écosystème Google
+- Gestion Gmail (lecture, recherche, envoi, archivage)
+- Gestion Google Drive (création, lecture, modification, suppression)
+- Gestion Google Docs
+- Gestion Google Sheets
+- Gestion Google Calendar
+- Gestion Google Contacts
+- Gestion Google Tasks
+
+🌍 Recherche et veille
+- Recherche web avec DuckDuckGo
+- Recherche sur Wikipédia
+- Recherche sur Wikisource
+- Recherche de livres avec Open Library
+- Recherche d'actualités avec NewsAPI
+
+💻 Développement
+- Intégration GitHub
+- Exécution de code JavaScript
+- Gestion et automatisation des projets
+
+💬 Communication
+- Interface conversationnelle Telegram
+- Traitement des commandes en langage naturel
+
+🔄 Automatisation
+- Orchestration complète via n8n
+- Coordination des outils
+- Exécution automatique des tâches
+
+⚡ Optimisations
+- Amélioration de la qualité des réponses
+- Optimisation des workflows
+- Renforcement de la stabilité du système
+
+Version : 1.0.0
+Statut : Prêt pour la production
